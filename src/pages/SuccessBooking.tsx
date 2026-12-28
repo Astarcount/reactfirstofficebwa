@@ -8,8 +8,6 @@ export default function SuccessBooking() {
 
   const baseURL = "http://192.168.1.14:8000/storage/";
 
-  console.log('details booking; ' + booking.booking_trx_id);
-
   return (
     <>
     <Navbar></Navbar>
@@ -67,7 +65,7 @@ export default function SuccessBooking() {
           Pesanan Anda sedang kami proses, kami akan menginformasikan status Anda
           melalui SMS
         </p>
-        <Link to={'check-booking'}>
+        <Link to="/check-booking">
         <div
           className="flex items-center justify-center w-full rounded-full p-[16px_26px] gap-3 bg-[#0D903A] font-bold text-[#F7F7FD]"
         >

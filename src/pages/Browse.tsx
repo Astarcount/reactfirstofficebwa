@@ -1,5 +1,4 @@
 import BrowseCityWrapper from "../wrappers/BrowseCityWrapper";
-import CityCard from "../components/CityCard";
 import BrowseOfficeWrapper from "../wrappers/BrowseOfficeWrapper";
 import Navbar from "../components/Navbar";
 

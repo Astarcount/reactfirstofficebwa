@@ -1,3 +1,6 @@
+import type { z } from "zod";
+import type { bookingDetailsSchema } from "./validationBooking";
+
 export interface Office {
     id: number,
     price: number,
@@ -31,15 +34,4 @@ export interface City {
     officeSpaces: Office[];
 }
 
-export interface BookingDetails {
-    id: number;
-    name: string;
-    phone_number: string;
-    booking_trx_id: string;
-    is_paid: boolean;
-    duration: number;
-    total_amount: number;
-    started_at: string;
-    ended_at: string;
-    office: Office;
-}
+export type BookingDetails = z.infer<typeof bookingDetailsSchema>;
