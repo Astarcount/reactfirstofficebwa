@@ -1,3 +1,4 @@
+import { storageUrl } from "../api";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 
@@ -8,8 +9,6 @@ export default function SuccessBooking() {
   if (!office || !booking?.booking_trx_id) {
     return <Navigate to="/check-booking" replace />;
   }
-
-  const baseURL = "http://192.168.1.14:8000/storage/";
 
   return (
     <>
@@ -30,7 +29,7 @@ export default function SuccessBooking() {
         <div className="flex items-center gap-4">
           <div className="flex shrink-0 w-[140px] h-[100px] rounded-[20px] overflow-hidden">
             <img
-              src={baseURL + office.thumbnail}
+              src={storageUrl(office.thumbnail)}
               className="w-full h-full object-cover"
               alt="thumbnail"
             />

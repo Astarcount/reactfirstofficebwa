@@ -1,5 +1,5 @@
+import { api } from "../api";
 import { useEffect, useState } from "react";
-import axios from "axios";
 import type { Office } from "../types/type";
 import OfficeCard from "../components/OfficeCard";
 import { Link } from "react-router-dom";
@@ -12,8 +12,8 @@ export default function BrowseOfficeWrapper() {
   useEffect(() => {
     const controller = new AbortController();
 
-    axios
-      .get("http://192.168.1.14:8000/api/offices", {
+    api
+      .get("/offices", {
         timeout: 10000,
         signal: controller.signal,
       })

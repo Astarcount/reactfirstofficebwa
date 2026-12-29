@@ -1,10 +1,10 @@
+import { api, storageUrl } from "../api";
 import Navbar from "../components/Navbar";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css/bundle";
 import { Link, useParams } from "react-router-dom";
 import type { Office } from "../types/type";
 import { useEffect, useState } from "react";
-import axios from "axios";
 
 export default function Details() {
 
@@ -14,8 +14,8 @@ export default function Details() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    axios
-      .get(`http://192.168.1.14:8000/api/office/${slug}`)
+    api
+      .get(`/office/${encodeURIComponent(slug ?? "")}`)
       .then((response) => {
         setOffice(response.data.data);
         setLoading(false);
@@ -38,8 +38,6 @@ export default function Details() {
     return <p>data not found</p>;
   }
 
-  const baseUrl = "http://192.168.1.14:8000/storage/";
-
   return (
     <>
       <Navbar />
@@ -55,7 +53,7 @@ export default function Details() {
           <SwiperSlide className="!w-fit">
             <div className="w-[700px] h-[550px] overflow-hidden">
               <img
-                src={baseUrl + office.thumbnail}
+                src={storageUrl(office.thumbnail)}
                 className="w-full h-full object-cover"
                 alt="thumbnail"
               />
@@ -66,7 +64,7 @@ export default function Details() {
             <SwiperSlide key={photo.id} className="!w-fit">
               <div className="w-[700px] h-[550px] overflow-hidden">
                 <img
-                  src={baseUrl + photo.photo}
+                  src={storageUrl(photo.photo)}
                   className="w-full h-full object-cover"
                   alt="thumbnail"
                 />

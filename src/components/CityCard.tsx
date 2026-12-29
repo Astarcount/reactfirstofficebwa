@@ -1,11 +1,7 @@
+import { storageUrl } from "../api";
 import type { City } from "../types/type";
 
 export default function CityCard({ city }: CityCardProps) {
-  const baseUrl = "http://192.168.1.14:8000/storage/";
-
-  console.log(city.photo);
-  console.log(baseUrl + city.photo);
-
   return (
     <div className="card">
       <div className="relative flex shrink-0 w-[230px] h-[300px] rounded-[20px] overflow-hidden">
@@ -16,7 +12,7 @@ export default function CityCard({ city }: CityCardProps) {
           <p className="text-white">{city.officeSpaces_count} Offices</p>
         </div>
         <img
-          src={baseUrl + city.photo}
+          src={storageUrl(city.photo)}
           className="absolute w-full h-full object-cover"
           alt={city.name}
         />

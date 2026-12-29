@@ -1,8 +1,7 @@
+import { storageUrl } from "../api";
 import type { Office } from "../types/type";
 
 export default function OfficeCard({ office }: OfficeCardProps) {
-  const baseUrl = "http://192.168.1.14:8000/storage/";
-
   return (
     <div className="card">
       <div className="flex flex-col rounded-[20px] border border-[#E0DEF7] bg-white overflow-hidden">
@@ -11,7 +10,7 @@ export default function OfficeCard({ office }: OfficeCardProps) {
             Popular
           </p>
           <img
-            src={baseUrl + office.thumbnail}
+            src={storageUrl(office.thumbnail)}
             className="w-full h-full object-cover"
             alt={office.thumbnail}
           />

@@ -1,21 +1,39 @@
-import { useState } from "react";
+import { api, storageUrl } from "../api";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import Navbar from "../components/Navbar";
 import type { BookingDetails } from "../types/type";
 import { bookingDetailsSchema, viewBookingSchema } from "../types/validationBooking";
 
-const backendURL = "http://192.168.1.14:8000";
-
-function thumbnailURL(path?: string | null) {
-  if (!path) return "/assets/images/thumbnails/thumbnail-details-4.png";
-  if (/^https?:\/\//i.test(path)) return path;
-  return backendURL + "/storage/" + path.replace(/^\/?(storage\/)?/, "");
-}
-
 function formatDate(date: string) {
   return new Date(date + "T00:00:00").toLocaleDateString("id-ID", {
     dateStyle: "long",
   });
+}
+
+// Older check-booking responses include the office but omit officeSpace.city.
+function OfficeLocation({ office }: { office: BookingDetails["office"] }) {
+  const [city, setCity] = useState(office?.city?.name);
+  const slug = office?.slug;
+
+  useEffect(() => {
+    if (city || !slug) return;
+
+    const controller = new AbortController();
+    api.get(`/office/${encodeURIComponent(slug)}`, {
+      signal: controller.signal,
+      timeout: 5000,
+    }).then(({ data }) => {
+      const name = data?.data?.city?.name;
+      if (typeof name === "string" && name.trim()) setCity(name.trim());
+    }).catch(() => {
+      // Keep the address visible if the office is no longer listed.
+    });
+
+    return () => controller.abort();
+  }, [city, slug]);
+
+  return <p className="font-semibold">{city || office?.address || "—"}</p>;
 }
 
 export default function CheckBooking() {
@@ -44,7 +62,7 @@ export default function CheckBooking() {
 
     setIsLoading(true);
     try {
-      const response = await axios.post(backendURL + "/api/check-booking", validation.data, {
+      const response = await api.post("/check-booking", validation.data, {
         timeout: 10000,
       });
       const data = response.data?.data;
@@ -57,8 +75,10 @@ export default function CheckBooking() {
         ...data,
         office: data.office ?? data.office_space ?? data.officeSpace,
       });
-      if (!result.success ||
-          result.data.booking_trx_id.toUpperCase() !== validation.data.booking_trx_id.toUpperCase()) {
+      if (
+        !result.success ||
+        result.data.booking_trx_id.toUpperCase() !== validation.data.booking_trx_id.toUpperCase()
+      ) {
         setError("Data booking dari server tidak sesuai. Silakan coba lagi.");
         return;
       }
@@ -169,7 +189,7 @@ export default function CheckBooking() {
               <div className="flex items-center gap-4">
                 <div className="flex shrink-0 w-[140px] h-[100px] rounded-[20px] overflow-hidden">
                   <img
-                    src={thumbnailURL(office?.thumbnail)}
+                    src={storageUrl(office?.thumbnail ?? office?.thumbnail_url)}
                     className="w-full h-full object-cover"
                     alt="thumbnail"
                   />
@@ -184,7 +204,7 @@ export default function CheckBooking() {
                       className="w-6 h-6"
                       alt="icon"
                     />
-                    <p className="font-semibold">{office?.city?.name ?? office?.address ?? "—"}</p>
+                    <OfficeLocation key={bookingDetails.booking_trx_id} office={office} />
                   </div>
                 </div>
               </div>

@@ -1,9 +1,9 @@
+import { api } from "../api";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css/bundle";
 import CityCard from "../components/CityCard";
 import type { City } from "../types/type";
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Link } from "react-router";
 
 export default function BrowseCityWrapper() {
@@ -16,15 +16,15 @@ export default function BrowseCityWrapper() {
 
   useEffect(() => {
 
-    axios
-      .get("http://192.168.1.14:8000/api/cities")
+    api
+      .get("/cities")
 
       .then((response) => {
         setCities(response.data.data);
         setLoading(false);
       })
       .catch((error) => {
-        setError(error);
+        setError(error instanceof Error ? error.message : "Gagal memuat kota.");
         setLoading(false);
       });
   }, []);

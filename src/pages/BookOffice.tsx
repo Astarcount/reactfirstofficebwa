@@ -1,4 +1,4 @@
-
+import { api, storageUrl } from "../api";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
@@ -33,8 +33,8 @@ export default function BookOffice() {
   useEffect(() => {
     console.log("Fetching office data...");
 
-    axios
-      .get(`http://192.168.1.14:8000/api/office/${slug}`)
+    api
+      .get(`/office/${encodeURIComponent(slug ?? "")}`)
       .then((response) => {
         console.log(
           "Office data fetched successfully:",
@@ -87,8 +87,6 @@ export default function BookOffice() {
     return <p>Data not found</p>;
   }
 
-  const baseUrl = "http://192.168.1.14:8000/storage/";
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
@@ -113,8 +111,8 @@ export default function BookOffice() {
     setIsLoading(true); // Set loading state to true
 
     try {
-      const response = await axios.post(
-        "http://192.168.1.14:8000/api/booking-transaction",
+      const response = await api.post(
+        "/booking-transaction",
         {
           ...formData,
           // The rest of the fields are handled by the backend
@@ -169,7 +167,7 @@ export default function BookOffice() {
           <div className="flex items-center gap-4">
             <div className="flex shrink-0 w-[140px] h-[100px] rounded-[20px] overflow-hidden">
               <img
-                src={baseUrl + office.thumbnail}
+                src={storageUrl(office.thumbnail)}
                 className="w-full h-full object-cover"
                 alt="thumbnail"
               />

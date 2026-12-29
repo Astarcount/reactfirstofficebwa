@@ -31,8 +31,10 @@ export const bookingDetailsSchema = z.object({
     .transform((value) => value === true || value === 1 || value === "1" || value === "true"),
   office: z.object({
     name: z.string(),
+    slug: z.string().nullish(),
     thumbnail: z.string().nullish(),
+    thumbnail_url: z.string().nullish(),
     address: z.string().nullish(),
-    city: z.object({ name: z.string() }).nullish(),
+    city: z.object({ name: z.string().trim().min(1) }).nullish().catch(null),
   }).nullish(),
 });

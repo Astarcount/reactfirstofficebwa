@@ -1,37 +1,36 @@
+import { api, storageUrl } from "../api";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
+import { Link, Navigate, useParams } from "react-router-dom";
 import type { City } from "../types/type";
 import OfficeCard from "../components/OfficeCard";
 import Navbar from "../components/Navbar";
 
 export default function CityDetails() {
-
   const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
+  if (!slug || slug === "index.html") return <Navigate to="/" replace />;
+  return <CityOffices key={slug} slug={slug} />;
+}
+
+function CityOffices({ slug }: { slug: string }) {
   const [city, setCity] = useState<City | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (slug === "index.html") {
-      navigate("/", { replace: true });
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    axios
-      .get(`http://192.168.1.14:8000/api/city/${slug}`)
+    const controller = new AbortController();
+    api
+      .get(`/city/${encodeURIComponent(slug)}`, { signal: controller.signal })
       .then((response) => {
         setCity(response.data.data);
         setLoading(false);
       })
       .catch((error) => {
+        if (controller.signal.aborted) return;
         setError(error.message);
         setLoading(false);
       });
+
+    return () => controller.abort();
   }, [slug]);
 
   if (loading) {
@@ -43,12 +42,8 @@ export default function CityDetails() {
   }
 
   if (!city) {
-    return <p>Category not found</p>;
+    return <p>Kota tidak ditemukan.</p>;
   }
-
-  const baseUrl = "http://192.168.1.14:8000/storage/";
-
-
   return (
     <>
       <Navbar></Navbar>
@@ -72,7 +67,7 @@ export default function CityDetails() {
             className="absolute right-0 w-[calc(100%-((100%-1130px)/2)-305px)] h-[434px] rounded-bl-[40px] overflow-hidden"
           >
             <img
-              src={baseUrl + city.photo}
+              src={storageUrl(city.photo)}
               className="w-full h-full object-cover"
               alt="hero background"
             />
