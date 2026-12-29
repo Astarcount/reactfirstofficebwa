@@ -1,141 +1,108 @@
-import { api, storageUrl } from "../api";
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import type { Office } from "../types/type";
 import { z } from "zod";
-import { bookingSchema } from "../types/validationBooking";
+import { api, storageUrl } from "../api";
+import { bookingSchema, bookingToday, createBookingQuote } from "../types/validationBooking";
+
+const validationErrors = z.record(z.string(), z.array(z.string()));
 
 export default function BookOffice() {
-  const { slug } = useParams<{ slug: string }>();
-  const [office, setOffice] = useState<Office | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { slug } = useParams();
+  if (!slug) return <p role="alert">Kantor tidak ditemukan.</p>;
+  return <BookingForm key={slug} slug={slug} />;
+}
+
+function BookingForm({ slug }: { slug: string }) {
   const navigate = useNavigate();
-
-  const [formData, setFormData] = useState({
-    name: "",
-    phone_number: "",
-    started_at: "",
-    office_space_id: "",
-    totalAmountWithUniqueCode: 0,
-  });
-
-  const [formErrors, setFormErrors] = useState<z.ZodIssue[]>([]);
-
-  const [isLoading, setIsLoading] = useState(false); // Add loading state
-
-  const [uniqueCode, setUniqueCode] = useState<number>(0);
-
-  const [totalAmountWithUniqueCode, setTotalAmountWithUniqueCode] =
-    useState<number>(0);
+  const [quote, setQuote] = useState<ReturnType<typeof createBookingQuote> | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [formData, setFormData] = useState({ name: "", phone_number: "", started_at: "" });
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+  const [submitError, setSubmitError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    console.log("Fetching office data...");
-
-    api
-      .get(`/office/${encodeURIComponent(slug ?? "")}`)
-      .then((response) => {
-        console.log(
-          "Office data fetched successfully:",
-          response.data.data
-        );
-
-        setOffice(response.data.data);
-
-        const officeSpaceId = response.data.data.id;
-        const generatedUniqueCode = Math.floor(
-          100 + Math.random() * 900
-        ); // Random 3-digit code
-
-        const grandTotal =
-          response.data.data.price - generatedUniqueCode;
-
-        setUniqueCode(generatedUniqueCode);
-        setTotalAmountWithUniqueCode(grandTotal);
-
-        setFormData((prevData) => ({
-          ...prevData,
-          office_space_id: officeSpaceId,
-          total_amount: grandTotal,
-        }));
-
-        setLoading(false);
-      })
-      .catch((error: unknown) => {
-        if (axios.isAxiosError(error)) {
-          console.error("Error fetching office data:", error.message);
-          setError(error.message);
-        } else {
-          console.error("Unexpected error:", error);
-          setError("An unexpected error occurred");
-        }
-
-        setLoading(false);
-      });
+    const controller = new AbortController();
+    api.get(`/office/${encodeURIComponent(slug)}`, {
+      signal: controller.signal,
+      timeout: 10000,
+    }).then(({ data }) => {
+      if (!controller.signal.aborted) setQuote(createBookingQuote(data?.data));
+    }).catch((error: unknown) => {
+      if (controller.signal.aborted) return;
+      setLoadError(error instanceof Error && !axios.isAxiosError(error)
+        ? error.message
+        : "Data kantor tidak dapat dimuat. Silakan coba lagi.");
+    });
+    return () => controller.abort();
   }, [slug]);
 
-  if (loading) {
-    return <p>Loading...</p>;
+  if (loadError) {
+    return (
+      <section className="flex flex-col gap-4 m-auto py-10 text-center">
+        <p role="alert">{loadError}</p>
+        <Link to="/" className="font-bold text-[#0D903A]">Browse Offices</Link>
+      </section>
+    );
   }
+  if (!quote) return <p>Loading...</p>;
 
-  if (error) {
-    return <p>Error loading: {error}</p>;
-  }
-
-  if (!office) {
-    return <p>Data not found</p>;
-  }
+  const { office, uniqueCode, totalAmount } = quote;
+  const orderError = errors.total_amount?.[0] || errors.office_space_id?.[0] || submitError;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    setErrors({ ...errors, [name]: [] });
+    setSubmitError("");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isLoading) return;
 
-    console.log("Validating form data...");
-    const validation = bookingSchema.safeParse(formData);
-
+    setSubmitError("");
+    const validation = bookingSchema.safeParse({
+      ...formData,
+      office_space_id: office.id,
+      total_amount: totalAmount,
+    });
     if (!validation.success) {
-      console.error("Validation errors:", validation.error.issues);
-      setFormErrors(validation.error.issues);
+      setErrors(z.flattenError(validation.error).fieldErrors);
       return;
     }
 
-    console.log("Form data is valid. Submitting...", formData);
-
-    setIsLoading(true); // Set loading state to true
-
+    setErrors({});
+    setIsLoading(true);
     try {
-      const response = await api.post(
-        "/booking-transaction",
-        {
-          ...formData,
-          // The rest of the fields are handled by the backend
-        }
-      );
+      const { data } = await api.post("/booking-transaction", validation.data);
+      const booking = data?.data;
+      if (!booking?.booking_trx_id) {
+        setSubmitError("Kode booking belum diterima. Hubungi admin sebelum mengirim ulang.");
+        return;
+      }
 
-      console.log("Form submitted successfully:", response.data);
-      // Handle success (e.g., show a success message or redirect)
-
-      // Redirect to the success page with the office and booking details
       navigate("/success-booking", {
         state: {
           office,
-          booking: response.data.data,
+          booking: { booking_trx_id: booking.booking_trx_id },
+          whatsappStatus: data.whatsapp_status,
+          amountMismatch: booking.total_amount != null && Number(booking.total_amount) !== totalAmount,
         },
       });
     } catch (error: unknown) {
-      if (axios.isAxiosError(error)) {
-        console.error("Error submitting form:", error.message);
-        setError(error.message);
+      const response = axios.isAxiosError(error) ? error.response : undefined;
+      if (response?.status === 422) {
+        const fields = validationErrors.safeParse(response.data?.errors);
+        if (fields.success) setErrors(fields.data);
+        if (!fields.success || !Object.keys(validation.data).some((key) => fields.data[key]?.[0])) {
+          setSubmitError("Periksa kembali data booking.");
+        }
+      } else if (response?.status === 401 || response?.status === 403) {
+        setSubmitError("Akses ke layanan booking ditolak. Hubungi admin.");
       } else {
-        console.error("Unexpected error:", error);
-        setError("An unexpected error occurred");
+        setSubmitError("Status booking belum dapat dipastikan. Hubungi admin sebelum mengirim ulang.");
       }
     } finally {
       setIsLoading(false);
@@ -160,6 +127,7 @@ export default function BookOffice() {
         />
       </div>
       <form
+        noValidate
         onSubmit={handleSubmit}
         className="relative flex justify-center max-w-[1130px] mx-auto gap-[30px] mb-20 z-20"
       >
@@ -167,7 +135,7 @@ export default function BookOffice() {
           <div className="flex items-center gap-4">
             <div className="flex shrink-0 w-[140px] h-[100px] rounded-[20px] overflow-hidden">
               <img
-                src={storageUrl(office.thumbnail)}
+                src={storageUrl(office.thumbnail ?? office.thumbnail_url)}
                 className="w-full h-full object-cover"
                 alt="thumbnail"
               />
@@ -182,7 +150,7 @@ export default function BookOffice() {
                   className="w-6 h-6"
                   alt="icon"
                 />
-                <p className="font-semibold">{office.city.name}</p>
+                <p className="font-semibold">{office.city?.name ?? office.address ?? "—"}</p>
               </div>
             </div>
           </div>
@@ -202,21 +170,22 @@ export default function BookOffice() {
                 <input
                   type="text"
                   name="name"
+                  disabled={isLoading}
+                  aria-invalid={!!errors.name?.[0]}
+                  aria-describedby={errors.name?.[0] ? "name-error" : undefined}
                   onChange={handleChange}
                   value={formData.name}
                   id="name"
                   className="appearance-none outline-none w-full py-3 font-semibold placeholder:font-normal placeholder:text-[#000929]"
                   placeholder="Write your complete name"
                 />
-
-                {formErrors.find((error) => error.path.includes("name")) && (
-                  <p className="text-red-500">Name is required</p>
-                )}
-
               </div>
+              {errors.name?.[0] && (
+                <p id="name-error" role="alert" className="text-sm text-[#FF2D2D]">{errors.name[0]}</p>
+              )}
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="phone" className="font-semibold">
+              <label htmlFor="phone_number" className="font-semibold">
                 Phone Number
               </label>
               <div className="flex items-center rounded-full border border-[#000929] px-5 gap-[10px] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0D903A]">
@@ -228,18 +197,19 @@ export default function BookOffice() {
                 <input
                   type="tel"
                   name="phone_number"
+                  disabled={isLoading}
+                  aria-invalid={!!errors.phone_number?.[0]}
+                  aria-describedby={errors.phone_number?.[0] ? "phone_number-error" : undefined}
                   onChange={handleChange}
                   value={formData.phone_number}
                   id="phone_number"
                   className="appearance-none outline-none w-full py-3 font-semibold placeholder:font-normal placeholder:text-[#000929]"
                   placeholder="Write your valid number"
                 />
-
-                {formErrors.find((error) => error.path.includes("phone_number")) && (
-                  <p className="text-red-500">Phone number is required</p>
-                )}
-
               </div>
+              {errors.phone_number?.[0] && (
+                <p id="phone_number-error" role="alert" className="text-sm text-[#FF2D2D]">{errors.phone_number[0]}</p>
+              )}
             </div>
             <div className="flex flex-col gap-2">
               <label htmlFor="date" className="font-semibold">
@@ -253,18 +223,20 @@ export default function BookOffice() {
                 />
                 <input
                   type="date"
+                  min={bookingToday()}
                   name="started_at"
+                  disabled={isLoading}
+                  aria-invalid={!!errors.started_at?.[0]}
+                  aria-describedby={errors.started_at?.[0] ? "started_at-error" : undefined}
                   onChange={handleChange}
                   value={formData.started_at}
                   id="date"
                   className="relative appearance-none outline-none w-full py-3 font-semibold [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0"
                 />
-
-                {formErrors.find((error) => error.path.includes("started_at")) && (
-                  <p className="text-red-500">Started at is required</p>
-                )}
-
               </div>
+              {errors.started_at?.[0] && (
+                <p id="started_at-error" role="alert" className="text-sm text-[#FF2D2D]">{errors.started_at[0]}</p>
+              )}
             </div>
           </div>
           <hr className="border-[#F6F5FD]" />
@@ -317,7 +289,7 @@ export default function BookOffice() {
             </div>
             <div className="flex items-center justify-between">
               <p className="font-semibold">Sub Total</p>
-              <p className="font-bold">Rp {office.price.toLocaleString("id")}</p>
+              <p className="font-bold">Rp {office.price.toLocaleString("id-ID")}</p>
             </div>
             <div className="flex items-center justify-between">
               <p className="font-semibold">Unique Code</p>
@@ -326,10 +298,7 @@ export default function BookOffice() {
             <div className="flex items-center justify-between">
               <p className="font-semibold">Grand Total</p>
               <p className="font-bold text-[22px] leading-[33px] text-[#0D903A]">
-                Rp {totalAmountWithUniqueCode.toLocaleString("id", {
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0,
-                })}
+                Rp {totalAmount.toLocaleString("id-ID")}
               </p>
             </div>
             <div className="relative rounded-xl p-[10px_20px] gap-[10px] bg-[#000929] text-white">
@@ -389,6 +358,7 @@ export default function BookOffice() {
             </div>
           </div>
           <hr className="border-[#F6F5FD]" />
+          {orderError && <p role="alert" className="text-sm text-[#FF2D2D]">{orderError}</p>}
           <button
             type="submit"
             disabled={isLoading}

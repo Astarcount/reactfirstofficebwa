@@ -2,9 +2,19 @@ import { storageUrl } from "../api";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 
+function confirmationMessage(status: unknown) {
+  if (status === "accepted") {
+    return "Pesanan sedang diproses. Layanan WhatsApp sudah menerima permintaan pengiriman notifikasi.";
+  }
+  if (status === "failed") {
+    return "Booking tersimpan, tetapi notifikasi WhatsApp gagal dikirim. Simpan kode di atas untuk cek status.";
+  }
+  return "Booking tersimpan. Simpan kode di atas dan gunakan nomor HP pemesan untuk cek status.";
+}
+
 export default function SuccessBooking() {
   const { state } = useLocation();
-  const { office, booking } = state ?? {};
+  const { office, booking, whatsappStatus, amountMismatch } = state ?? {};
 
   if (!office || !booking?.booking_trx_id) {
     return <Navigate to="/check-booking" replace />;
@@ -29,7 +39,7 @@ export default function SuccessBooking() {
         <div className="flex items-center gap-4">
           <div className="flex shrink-0 w-[140px] h-[100px] rounded-[20px] overflow-hidden">
             <img
-              src={storageUrl(office.thumbnail)}
+              src={storageUrl(office.thumbnail ?? office.thumbnail_url)}
               className="w-full h-full object-cover"
               alt="thumbnail"
             />
@@ -64,9 +74,13 @@ export default function SuccessBooking() {
         </div>
         <hr className="border-[#F6F5FD]" />
         <p className="font-semibold leading-[28px] text-center">
-          Pesanan Anda sedang kami proses, kami akan menginformasikan status Anda
-          melalui SMS
+          {confirmationMessage(whatsappStatus)}
         </p>
+        {amountMismatch && (
+          <p role="alert" className="font-semibold text-[#FF2D2D]">
+            Total yang tersimpan berbeda dari Grand Total. Simpan kode booking dan hubungi admin untuk mencocokkan nominal.
+          </p>
+        )}
         <Link to="/check-booking">
         <div
           className="flex items-center justify-center w-full rounded-full p-[16px_26px] gap-3 bg-[#0D903A] font-bold text-[#F7F7FD]"

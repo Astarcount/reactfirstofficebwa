@@ -2,6 +2,24 @@
 
 Buka **My Booking** atau klik **View Booking Details** setelah pemesanan. Keduanya membuka `/check-booking`. Masukkan kode transaksi dan nomor HP pemesan, lalu klik **Check Booking**. Data baru muncul setelah Laravel mengonfirmasi pasangan kode dan nomor tersebut.
 
+## Menyimpan pesanan
+
+React mengirim lima kolom ke `POST /api/booking-transaction`.
+
+| Kolom | Isi |
+| --- | --- |
+| `name` | Nama pemesan, maksimal 255 karakter |
+| `phone_number` | Teks berisi 9–15 digit dengan tanda + opsional. Setelah awalan 0 menjadi 62, maksimal 15 digit. |
+| `office_space_id` | ID kantor berupa bilangan bulat |
+| `started_at` | Tanggal mulai dalam format YYYY-MM-DD, paling awal hari ini sesuai zona waktu Laravel (UTC) |
+| `total_amount` | Grand Total berupa rupiah bulat positif, yaitu harga paket dikurangi kode unik 100–999 |
+
+Kode unik tetap sama ketika pemesan memperbaiki isian. Jika Laravel mengembalikan status 422, formulir tetap terbuka dan pesan validasi muncul pada bagian terkait.
+
+Di `BookingTransactionController::store()`, pastikan Laravel memvalidasi selisih antara harga kantor dan `total_amount` lalu menyimpan `$totalAmount`. Versi lama yang menyimpan `$office->price` menghasilkan selisih dengan Grand Total. Jika respons menunjukkan selisih, halaman sukses menampilkan peringatan. Check Booking selalu menampilkan nominal yang tersimpan.
+
+Status `whatsapp_status` menjelaskan proses pengiriman notifikasi. Jika pengiriman gagal, pesanan dengan ID transaksi tetap tersimpan. Status pembayaran tetap mengikuti `is_paid`.
+
 ## Integrasi Laravel
 
 Di `app/Http/Controllers/Api/BookingTransactionController.php`, method `booking_details()` sudah memvalidasi kedua kolom dan mencari transaksi. Agar nama kota ikut dalam satu respons, ganti `BookingTransaction::with('officeSpace')` menjadi `BookingTransaction::with('officeSpace.city')`. Pertahankan filter kode, normalisasi nomor HP dan `firstOrFail()`.
@@ -31,10 +49,12 @@ Untuk hosting statis dengan key, siapkan proxy di server hosting yang meneruskan
 
 ## Uji dengan data pengembangan
 
+Jalankan `node --experimental-strip-types --test tests/booking.test.mjs` dengan Node.js 24 untuk menguji validasi dan perhitungan tanpa mengirim transaksi.
+
+Untuk uji integrasi, gunakan transaksi uji yang sudah tersimpan dan catat Grand Total saat pemesanan.
+
 1. Kirim `POST /api/check-booking` dengan JSON berisi `booking_trx_id` dan `phone_number`. Gunakan data uji milik tim. Cek bahwa kota terletak di dalam objek kantor.
-2. Ulangi melalui **My Booking**. Periksa nama kantor, foto, kota, nama pemesan, nomor, kedua tanggal, ID, durasi, dan total rupiah.
+2. Ulangi melalui **My Booking**. Periksa nama kantor, foto, kota, nama pemesan, nomor, kedua tanggal, ID, durasi, dan kesamaan total rupiah dengan Grand Total.
 3. Ubah nomor HP menjadi nomor lain. Hasil lama harus hilang. Jika pasangan tidak ditemukan, API mengembalikan 404 dan halaman menampilkan pesan.
 4. Pada transaksi uji, cek `is_paid = 0` lalu `is_paid = 1`. Klik **Check Booking** lagi setiap kali. Hanya satu status yang tampil, **PENDING** atau **SUCCESS**.
 5. Klik **Browse** untuk kembali ke beranda.
-
-Halaman pesan tetap menerapkan kode unik. Check Booking menampilkan `total_amount` yang benar-benar tersimpan. Saat ini Laravel menyimpan harga paket penuh sehingga kedua nominal dapat berbeda.
