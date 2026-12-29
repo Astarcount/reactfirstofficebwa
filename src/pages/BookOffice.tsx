@@ -4,6 +4,12 @@ import axios from "axios";
 import { z } from "zod";
 import { api, storageUrl } from "../api";
 import { bookingSchema, bookingToday, createBookingQuote } from "../types/validationBooking";
+import { BookingExtras, BookingField, BookingHeading, OfficeSummary, PrivacyNote } from "../components/BookingUI";
+
+const banks = [
+  { bank: "BCA", logo: "bca.svg", account: "8008129839" },
+  { bank: "Mandiri", logo: "mandiri.svg", account: "12379834983281" },
+];
 
 const validationErrors = z.record(z.string(), z.array(z.string()));
 
@@ -40,13 +46,13 @@ function BookingForm({ slug }: { slug: string }) {
 
   if (loadError) {
     return (
-      <section className="flex flex-col gap-4 m-auto py-10 text-center">
+      <section className="browse-page office-page page-message">
         <p role="alert">{loadError}</p>
         <Link to="/" className="font-bold text-[#0D903A]">Browse Offices</Link>
       </section>
     );
   }
-  if (!quote) return <p>Loading...</p>;
+  if (!quote) return <p className="browse-page office-page page-message" role="status">Memuat pesanan…</p>;
 
   const { office, uniqueCode, totalAmount } = quote;
   const orderError = errors.total_amount?.[0] || errors.office_space_id?.[0] || submitError;
@@ -110,265 +116,77 @@ function BookingForm({ slug }: { slug: string }) {
   };
 
   return (
-    <>
-
-      <div
-        id="Banner"
-        className="relative w-full h-[240px] flex items-center shrink-0 overflow-hidden -mb-[50px]"
-      >
-        <h1 className="text-center mx-auto font-extrabold text-[40px] leading-[60px] text-white mb-5 z-20">
-          Start Booking Your Office
-        </h1>
-        <div className="absolute w-full h-full bg-[linear-gradient(180deg,_rgba(0,0,0,0)_0%,#000000_91.83%)] z-10" />
-        <img
-          src="/assets/images/thumbnails/thumbnail-details-4.png"
-          className="absolute w-full h-full object-cover object-top"
-          alt=""
-        />
-      </div>
-      <form
-        noValidate
-        onSubmit={handleSubmit}
-        className="relative flex justify-center max-w-[1130px] mx-auto gap-[30px] mb-20 z-20"
-      >
-        <div className="flex flex-col shrink-0 w-[500px] h-fit rounded-[20px] border border-[#E0DEF7] p-[30px] gap-[30px] bg-white">
-          <div className="flex items-center gap-4">
-            <div className="flex shrink-0 w-[140px] h-[100px] rounded-[20px] overflow-hidden">
-              <img
-                src={storageUrl(office.thumbnail ?? office.thumbnail_url)}
-                className="w-full h-full object-cover"
-                alt="thumbnail"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <p className="font-bold text-xl leading-[30px]">
-                {office.name}
-              </p>
-              <div className="flex items-center gap-[6px]">
-                <img
-                  src="/assets/images/icons/location.svg"
-                  className="w-6 h-6"
-                  alt="icon"
-                />
-                <p className="font-semibold">{office.city?.name ?? office.address ?? "—"}</p>
-              </div>
-            </div>
-          </div>
-          <hr className="border-[#F6F5FD]" />
-          <div className="flex flex-col gap-4">
-            <h2 className="font-bold">Complete The Details</h2>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="name" className="font-semibold">
-                Full Name
-              </label>
-              <div className="flex items-center rounded-full border border-[#000929] px-5 gap-[10px] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0D903A]">
-                <img
-                  src="/assets/images/icons/security-user-black.svg"
-                  className="w-6 h-6"
-                  alt="icon"
-                />
-                <input
-                  type="text"
-                  name="name"
-                  disabled={isLoading}
-                  aria-invalid={!!errors.name?.[0]}
-                  aria-describedby={errors.name?.[0] ? "name-error" : undefined}
-                  onChange={handleChange}
-                  value={formData.name}
-                  id="name"
-                  className="appearance-none outline-none w-full py-3 font-semibold placeholder:font-normal placeholder:text-[#000929]"
-                  placeholder="Write your complete name"
-                />
-              </div>
-              {errors.name?.[0] && (
-                <p id="name-error" role="alert" className="text-sm text-[#FF2D2D]">{errors.name[0]}</p>
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="phone_number" className="font-semibold">
-                Phone Number
-              </label>
-              <div className="flex items-center rounded-full border border-[#000929] px-5 gap-[10px] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0D903A]">
-                <img
-                  src="/assets/images/icons/call-black.svg"
-                  className="w-6 h-6"
-                  alt="icon"
-                />
-                <input
-                  type="tel"
-                  name="phone_number"
-                  disabled={isLoading}
-                  aria-invalid={!!errors.phone_number?.[0]}
-                  aria-describedby={errors.phone_number?.[0] ? "phone_number-error" : undefined}
-                  onChange={handleChange}
-                  value={formData.phone_number}
-                  id="phone_number"
-                  className="appearance-none outline-none w-full py-3 font-semibold placeholder:font-normal placeholder:text-[#000929]"
-                  placeholder="Write your valid number"
-                />
-              </div>
-              {errors.phone_number?.[0] && (
-                <p id="phone_number-error" role="alert" className="text-sm text-[#FF2D2D]">{errors.phone_number[0]}</p>
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="date" className="font-semibold">
-                Started At
-              </label>
-              <div className="flex items-center rounded-full border border-[#000929] px-5 gap-[10px] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0D903A] overflow-hidden">
-                <img
-                  src="/assets/images/icons/calendar-black.svg"
-                  className="w-6 h-6"
-                  alt="icon"
-                />
-                <input
-                  type="date"
-                  min={bookingToday()}
-                  name="started_at"
-                  disabled={isLoading}
-                  aria-invalid={!!errors.started_at?.[0]}
-                  aria-describedby={errors.started_at?.[0] ? "started_at-error" : undefined}
-                  onChange={handleChange}
-                  value={formData.started_at}
-                  id="date"
-                  className="relative appearance-none outline-none w-full py-3 font-semibold [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0"
-                />
-              </div>
-              {errors.started_at?.[0] && (
-                <p id="started_at-error" role="alert" className="text-sm text-[#FF2D2D]">{errors.started_at[0]}</p>
-              )}
-            </div>
-          </div>
-          <hr className="border-[#F6F5FD]" />
-          <div className="flex items-center gap-3">
-            <img
-              src="/assets/images/icons/shield-tick.svg"
-              className="w-[30px] h-[30px]"
-              alt="icon"
+    <main className="browse-page office-page booking-page checkout-page" lang="id">
+      <BookingHeading
+        title={<>Pesan <em>kantor</em></>}
+        subtitle="Lengkapi data pemesan dan periksa total pembayaran sebelum transfer."
+      />
+      <form noValidate onSubmit={handleSubmit} className="booking-width checkout-layout">
+        <div className="office-panel">
+          <OfficeSummary
+            image={storageUrl(office.thumbnail ?? office.thumbnail_url)}
+            name={office.name}
+            location={office.city?.name ?? office.address ?? "—"}
+          />
+          <section className="booking-section guest-fields">
+            <h2>Data pemesan</h2>
+            <BookingField
+              id="name" name="name" type="text" label="Nama lengkap"
+              icon="security-user-black" placeholder="Masukkan nama lengkap"
+              disabled={isLoading} onChange={handleChange} value={formData.name}
+              error={errors.name?.[0]}
             />
-            <p className="font-semibold leading-[28px]">
-              Kami akan melindungi privasi Anda sebaik mungkin sehingga dapat fokus
-              bekerja
-            </p>
-          </div>
-          <hr className="border-[#F6F5FD]" />
-          <div className="flex flex-col gap-[30px]">
-            <h2 className="font-bold">Bonus Packages For You</h2>
-            <div className="grid grid-cols-2 gap-[30px]">
-              <div className="flex items-center gap-4">
-                <img
-                  src="/assets/images/icons/coffee.svg"
-                  className="w-[34px] h-[34px]"
-                  alt="icon"
-                />
-                <div className="flex flex-col gap-[2px]">
-                  <p className="font-bold text-lg leading-[24px]">Extra Snacks</p>
-                  <p className="text-sm leading-[21px]">Work-Life Balance</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <img
-                  src="/assets/images/icons/group.svg"
-                  className="w-[34px] h-[34px]"
-                  alt="icon"
-                />
-                <div className="flex flex-col gap-[2px]">
-                  <p className="font-bold text-lg leading-[24px]">Free Move</p>
-                  <p className="text-sm leading-[21px]">Anytime 24/7</p>
-                </div>
-              </div>
-            </div>
-          </div>
+            <BookingField
+              id="phone_number" name="phone_number" type="tel" label="Nomor HP"
+              icon="call-black" placeholder="Masukkan nomor HP aktif"
+              disabled={isLoading} onChange={handleChange} value={formData.phone_number}
+              error={errors.phone_number?.[0]}
+            />
+            <BookingField
+              id="date" name="started_at" type="date" label="Tanggal mulai sewa"
+              icon="calendar-black" min={bookingToday()}
+              disabled={isLoading} onChange={handleChange} value={formData.started_at}
+              error={errors.started_at?.[0]}
+            />
+          </section>
+          <PrivacyNote />
+          <BookingExtras />
         </div>
-        <div className="flex flex-col shrink-0 w-[400px] h-fit rounded-[20px] border border-[#E0DEF7] p-[30px] gap-[30px] bg-white">
-          <h2 className="font-bold">Your Order Details</h2>
-          <div className="flex flex-col gap-5">
-            <div className="flex items-center justify-between">
-              <p className="font-semibold">Duration</p>
-              <p className="font-bold">{office.duration} Days Working</p>
+
+        <div className="office-panel">
+          <h2>Rincian pesanan</h2>
+          <dl className="booking-lines">
+            <div><dt>Durasi sewa</dt><dd>{office.duration} hari</dd></div>
+            <div><dt>Subtotal</dt><dd>Rp {office.price.toLocaleString("id-ID")}</dd></div>
+            <div><dt>Kode unik</dt><dd className="unique-code">-Rp {uniqueCode}</dd></div>
+            <div className="total-line">
+              <dt>Total pembayaran</dt>
+              <dd>Rp {totalAmount.toLocaleString("id-ID")}</dd>
             </div>
-            <div className="flex items-center justify-between">
-              <p className="font-semibold">Sub Total</p>
-              <p className="font-bold">Rp {office.price.toLocaleString("id-ID")}</p>
-            </div>
-            <div className="flex items-center justify-between">
-              <p className="font-semibold">Unique Code</p>
-              <p className="font-bold text-[#FF2D2D]">-Rp {uniqueCode} </p>
-            </div>
-            <div className="flex items-center justify-between">
-              <p className="font-semibold">Grand Total</p>
-              <p className="font-bold text-[22px] leading-[33px] text-[#0D903A]">
-                Rp {totalAmount.toLocaleString("id-ID")}
-              </p>
-            </div>
-            <div className="relative rounded-xl p-[10px_20px] gap-[10px] bg-[#000929] text-white">
-              <img
-                src="/assets/images/icons/Polygon 1.svg"
-                className="absolute -top-[15px] right-[10px] "
-                alt=""
-              />
-              <p className="font-semibold text-sm leading-[24px] z-10">
-                Tolong perhatikan kode unik berikut ketika melakukan pembayaran
-                kantor
-              </p>
-            </div>
-          </div>
-          <hr className="border-[#F6F5FD]" />
-          <h2 className="font-bold">Send Payment to</h2>
-          <div className="flex flex-col gap-[30px]">
-            <div className="flex items-center gap-3">
-              <div className="w-[71px] flex shrink-0">
-                <img
-                  src="/assets/images/logos/bca.svg"
-                  className="w-full object-contain"
-                  alt="bank logo"
-                />
-              </div>
-              <div className="flex flex-col gap-[2px]">
-                <div className="flex items-center gap-1">
-                  <p className="font-semibold">FirstOffice Angga</p>
-                  <img
-                    src="/assets/images/icons/verify.svg"
-                    className="w-[18px] h-[18px]"
-                    alt="icon"
-                  />
-                </div>
-                <p>8008129839</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-[71px] flex shrink-0">
-                <img
-                  src="/assets/images/logos/mandiri.svg"
-                  className="w-full object-contain"
-                  alt="bank logo"
-                />
-              </div>
-              <div className="flex flex-col gap-[2px]">
-                <div className="flex items-center gap-1">
-                  <p className="font-semibold">FirstOffice Angga</p>
-                  <img
-                    src="/assets/images/icons/verify.svg"
-                    className="w-[18px] h-[18px]"
-                    alt="icon"
-                  />
-                </div>
-                <p>12379834983281</p>
-              </div>
-            </div>
-          </div>
-          <hr className="border-[#F6F5FD]" />
-          {orderError && <p role="alert" className="text-sm text-[#FF2D2D]">{orderError}</p>}
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="flex items-center justify-center w-full rounded-full p-[16px_26px] gap-3 bg-[#0D903A] font-bold text-[#F7F7FD]"
-          >
-            <span>{isLoading ? "Loading..." : "I've already Paid"}</span>
+          </dl>
+          <p className="payment-hint">
+            Transfer sesuai total di atas. Kode unik sudah dikurangkan dari harga sewa.
+          </p>
+          <section className="booking-section">
+            <h2>Rekening tujuan</h2>
+            <ul className="bank-list">
+              {banks.map(({ bank, logo, account }) => (
+                <li key={bank}>
+                  <img src={`/assets/images/logos/${logo}`} alt={bank} />
+                  <div>
+                    <p>FirstOffice Angga <img src="/assets/images/icons/verify.svg" alt="" /></p>
+                    <strong>{account}</strong>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {orderError && <p role="alert">{orderError}</p>}
+          <button type="submit" disabled={isLoading} className="office-action primary-action">
+            {isLoading ? "Loading..." : "I've already Paid"}
           </button>
         </div>
       </form>
-    </>
-
+    </main>
   );
 }

@@ -33,64 +33,46 @@ function CityOffices({ slug }: { slug: string }) {
     return () => controller.abort();
   }, [slug]);
 
-  if (loading) {
-    return <p>Loading...</p>;
+  if (loading || error || !city) {
+    return (
+      <main className="browse-page office-page page-message">
+        <p role={loading ? "status" : "alert"}>
+          {loading ? "Memuat kota…" : error ? `Gagal memuat kota: ${error}` : "Kota tidak ditemukan."}
+        </p>
+      </main>
+    );
   }
 
-  if (error) {
-    return <p>Error loading: {error}</p>;
-  }
-
-  if (!city) {
-    return <p>Kota tidak ditemukan.</p>;
-  }
   return (
-    <>
-      <Navbar></Navbar>
-      <header className="flex flex-col w-full">
-        <section id="Hero-Banner" className="relative flex h-[434px]">
-          <div
-            id="Hero-Text"
-            className="relative flex flex-col w-full max-w-[650px] h-fit rounded-[30px] border border-[#E0DEF7] p-10 gap-[30px] bg-white mt-[70px] ml-[calc((100%-1130px)/2)] z-10"
-          >
-            <h1 className="font-extrabold text-[50px] leading-[60px]">
-              Great Office in <br />{" "}
-              <span className="text-[#0D903A]">{city.name} City</span>
-            </h1>
-            <p className="text-lg leading-8 text-[#000929]">
-              Kantor yang tepat dapat memberikan impact pekerjaan menjadi lebih baik
-              dan sehat dalam tumbuhkan karir.
-            </p>
-          </div>
-          <div
-            id="Hero-Image"
-            className="absolute right-0 w-[calc(100%-((100%-1130px)/2)-305px)] h-[434px] rounded-bl-[40px] overflow-hidden"
-          >
-            <img
-              src={storageUrl(city.photo)}
-              className="w-full h-full object-cover"
-              alt="hero background"
-            />
+    <div className="browse-page office-page city-page" lang="id">
+      <Navbar />
+      <main>
+        <header className="browse-intro">
+          <section id="Hero-Banner" className="browse-width browse-hero">
+            <div id="Hero-Text" className="intro-copy">
+              <p className="intro-label">Jelajahi kota</p>
+              <h1>Kantor di<br /><em>{city.name}</em></h1>
+              <p className="intro-summary">
+                Bandingkan lokasi dan biaya sewa untuk menemukan kantor yang cocok untuk timmu.
+              </p>
+            </div>
+            <div id="Hero-Image" className="intro-photo">
+              <img src={storageUrl(city.photo)} alt={city.name} />
+            </div>
+          </section>
+        </header>
+        <section id="Fresh-Space" className="browse-width browse-offices">
+          <h2>Pilihan kantor <span className="city-count">({city.officeSpaces.length})</span></h2>
+          {city.officeSpaces.length === 0 && <p>Belum ada kantor di kota ini.</p>}
+          <div className="office-list">
+            {city.officeSpaces.map((office) => (
+              <Link key={office.id} to={`/office/${office.slug}`}>
+                <OfficeCard office={office} onHomepage />
+              </Link>
+            ))}
           </div>
         </section>
-      </header>
-      <section
-        id="Fresh-Space"
-        className="flex flex-col gap-[30px] w-full max-w-[1130px] mx-auto mt-[70px] mb-[120px]"
-      >
-        <h2 className="font-bold text-[32px] leading-[48px] text-nowrap">
-          Browse Offices
-        </h2>
-        <div className="grid grid-cols-3 gap-[30px]">
-          {city.officeSpaces.map((office) => (
-            <Link key={office.id} to={`/office/${office.slug}`}>
-              <OfficeCard office={office}></OfficeCard>
-            </Link>
-          ))}
-
-        </div>
-      </section>
-    </>
-
+      </main>
+    </div>
   );
 }

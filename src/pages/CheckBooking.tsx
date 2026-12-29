@@ -2,6 +2,7 @@ import { api, storageUrl } from "../api";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Navbar from "../components/Navbar";
+import { BookingExtras, BookingField, BookingHeading, OfficeSummary, PrivacyNote } from "../components/BookingUI";
 import type { BookingDetails } from "../types/type";
 import { bookingDetailsSchema, viewBookingSchema } from "../types/validationBooking";
 
@@ -101,245 +102,88 @@ export default function CheckBooking() {
 
   const office = bookingDetails?.office;
 
+  const customerInfo = bookingDetails && [
+    ["Nama lengkap", "security-user-black", bookingDetails.name],
+    ["Nomor HP", "call-black", bookingDetails.phone_number],
+    ["Mulai sewa", "calendar-black", formatDate(bookingDetails.started_at)],
+    ["Selesai sewa", "calendar-black", formatDate(bookingDetails.ended_at)],
+  ];
+
   return (
-    <>
+    <div className="browse-page office-page booking-page my-booking lookup-page" lang="id">
       <Navbar />
-      <div
-        id="Banner"
-        className="relative w-full h-[240px] flex items-center shrink-0 overflow-hidden -mb-[50px]"
-      >
-        <h1 className="text-center mx-auto font-extrabold text-[40px] leading-[60px] text-white mb-5 z-20">
-          View Your Booking Details
-        </h1>
-        <div className="absolute w-full h-full bg-[linear-gradient(180deg,_rgba(0,0,0,0)_0%,#000000_91.83%)] z-10" />
-        <img
-          src="/assets/images/thumbnails/thumbnail-details-5.png"
-          className="absolute w-full h-full object-cover object-top"
-          alt=""
+      <main>
+        <BookingHeading
+          title={<>Cek <em>booking</em></>}
+          subtitle="Gunakan kode booking dan nomor HP yang kamu isi saat memesan kantor."
         />
-      </div>
-      <section
-        id="Check-Booking"
-        className="relative flex flex-col w-[930px] shrink-0 gap-[30px] mx-auto mb-[100px] z-20"
-      >
-        <form
-          onSubmit={handleSubmit}
-          className="flex items-end rounded-[20px] border border-[#E0DEF7] p-[30px] gap-[16px] bg-white"
-        >
-          <div className="flex flex-col w-full gap-2">
-            <label htmlFor="booking_trx_id" className="font-semibold">
-              Booking TRX ID
-            </label>
-            <div className="flex items-center rounded-full border border-[#000929] px-5 gap-[10px] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0D903A]">
-              <img
-                src="/assets/images/icons/receipt-text-black.svg"
-                className="w-6 h-6"
-                alt="icon"
-              />
-              <input
-                type="text"
-                name="booking_trx_id"
-                disabled={isLoading}
-                onChange={handleChange}
-                value={formData.booking_trx_id}
-                id="booking_trx_id"
-                className="appearance-none outline-none w-full py-3 font-semibold placeholder:font-normal placeholder:text-[#000929]"
-                placeholder="Write your booking trx id"
-              />
-            </div>
-          </div>
-          <div className="flex flex-col w-full gap-2">
-            <label htmlFor="phone" className="font-semibold">
-              Phone Number
-            </label>
-            <div className="flex items-center rounded-full border border-[#000929] px-5 gap-[10px] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#0D903A]">
-              <img
-                src="/assets/images/icons/call-black.svg"
-                className="w-6 h-6"
-                alt="icon"
-              />
-              <input
-                type="tel"
-                name="phone_number"
-                disabled={isLoading}
-                onChange={handleChange}
-                value={formData.phone_number}
-                id="phone"
-                className="appearance-none outline-none w-full py-3 font-semibold placeholder:font-normal placeholder:text-[#000929]"
-                placeholder="Write your valid number"
-              />
-            </div>
-          </div>
-          <button
-            disabled={isLoading}
-            type="submit"
-            className="flex items-center justify-center rounded-full p-[12px_30px] gap-3 bg-[#0D903A] font-bold text-[#F7F7FD]"
-          >
-            <span className="text-nowrap">{isLoading ? "Loading..." : "Check Booking"}</span>
-          </button>
-        </form>
+        <section id="Check-Booking" className="booking-width">
+          <form onSubmit={handleSubmit} className="office-panel lookup-form">
+            <BookingField
+              id="booking_trx_id" type="text" name="booking_trx_id"
+              icon="receipt-text-black" label="Kode booking" placeholder="Masukkan kode booking"
+              disabled={isLoading} onChange={handleChange} value={formData.booking_trx_id}
+            />
+            <BookingField
+              id="phone" type="tel" name="phone_number"
+              icon="call-black" label="Nomor HP" placeholder="Masukkan nomor HP pemesan"
+              disabled={isLoading} onChange={handleChange} value={formData.phone_number}
+            />
+            <button disabled={isLoading} type="submit" className="office-action primary-action">
+              {isLoading ? "Loading..." : "Check Booking"}
+            </button>
+          </form>
 
-        {error && (
-          <p role="alert" className="font-semibold text-[#FF2D2D]">{error}</p>
-        )}
+          {error && <p className="lookup-error" role="alert">{error}</p>}
 
-        {bookingDetails && (
-          <div id="Result" className="grid grid-cols-2 gap-[30px]">
-            <div className="flex flex-col h-fit shrink-0 rounded-[20px] border border-[#E0DEF7] p-[30px] gap-[30px] bg-white">
-              <div className="flex items-center gap-4">
-                <div className="flex shrink-0 w-[140px] h-[100px] rounded-[20px] overflow-hidden">
-                  <img
-                    src={storageUrl(office?.thumbnail ?? office?.thumbnail_url)}
-                    className="w-full h-full object-cover"
-                    alt="thumbnail"
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <p className="font-bold text-xl leading-[30px]">
-                    {office?.name ?? "Kantor tidak tersedia"}
-                  </p>
-                  <div className="flex items-center gap-[6px]">
-                    <img
-                      src="/assets/images/icons/location.svg"
-                      className="w-6 h-6"
-                      alt="icon"
-                    />
-                    <OfficeLocation key={bookingDetails.booking_trx_id} office={office} />
-                  </div>
-                </div>
-              </div>
-              <hr className="border-[#F6F5FD]" />
-              <div className="flex flex-col gap-4">
-                <h2 className="font-bold">Customer Details</h2>
-                <div className="flex flex-col gap-2">
-                  <h3 className="font-semibold">Full Name</h3>
-                  <div className="flex items-center rounded-full px-5 py-3 gap-[10px] bg-[#F7F7FD]">
-                    <img
-                      src="/assets/images/icons/security-user-black.svg"
-                      className="w-6 h-6"
-                      alt="icon"
-                    />
-                    <p className="font-semibold">{bookingDetails.name}</p>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <h3 className="font-semibold">
-                    Phone Number
-                  </h3>
-                  <div className="flex items-center rounded-full px-5 py-3 gap-[10px] bg-[#F7F7FD]">
-                    <img
-                      src="/assets/images/icons/call-black.svg"
-                      className="w-6 h-6"
-                      alt="icon"
-                    />
-                    <p className="font-semibold">{bookingDetails.phone_number}</p>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <h3 className="font-semibold">
-                    Started At
-                  </h3>
-                  <div className="flex items-center rounded-full px-5 py-3 gap-[10px] bg-[#F7F7FD]">
-                    <img
-                      src="/assets/images/icons/calendar-black.svg"
-                      className="w-6 h-6"
-                      alt="icon"
-                    />
-                    <p className="font-semibold">{formatDate(bookingDetails.started_at)}</p>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <h3 className="font-semibold">
-                    Ended At
-                  </h3>
-                  <div className="flex items-center rounded-full px-5 py-3 gap-[10px] bg-[#F7F7FD]">
-                    <img
-                      src="/assets/images/icons/calendar-black.svg"
-                      className="w-6 h-6"
-                      alt="icon"
-                    />
-                    <p className="font-semibold">{formatDate(bookingDetails.ended_at)}</p>
-                  </div>
-                </div>
-              </div>
-              <hr className="border-[#F6F5FD]" />
-              <div className="flex items-center gap-3">
-                <img
-                  src="/assets/images/icons/shield-tick.svg"
-                  className="w-[30px] h-[30px]"
-                  alt="icon"
+          {bookingDetails && (
+            <div id="Result" className="lookup-result">
+              <div className="office-panel">
+                <OfficeSummary
+                  image={storageUrl(office?.thumbnail ?? office?.thumbnail_url)}
+                  name={office?.name ?? "Kantor tidak tersedia"}
+                  location={<OfficeLocation key={bookingDetails.booking_trx_id} office={office} />}
                 />
-                <p className="font-semibold leading-[28px]">
-                  Privasi Anda aman bersama kami.
-                </p>
+                <section className="booking-section">
+                  <h2>Data pemesan</h2>
+                  <dl className="customer-details">
+                    {customerInfo?.map(([label, icon, value]) => (
+                      <div key={label}>
+                        <dt><img src={`/assets/images/icons/${icon}.svg`} alt="" />{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+                <PrivacyNote />
+              </div>
+
+              <div className="office-panel">
+                <h2>Rincian pesanan</h2>
+                <dl className="booking-lines">
+                  <div>
+                    <dt>Status pembayaran</dt>
+                    <dd className={bookingDetails.is_paid ? "paid-state" : "pending-state"}>
+                      {bookingDetails.is_paid ? "SUCCESS" : "PENDING"}
+                    </dd>
+                  </div>
+                  <div><dt>Kode booking</dt><dd>{bookingDetails.booking_trx_id}</dd></div>
+                  <div><dt>Durasi sewa</dt><dd>{bookingDetails.duration} hari</dd></div>
+                  <div className="total-line">
+                    <dt>Total pembayaran</dt>
+                    <dd>Rp {bookingDetails.total_amount.toLocaleString("id-ID")}</dd>
+                  </div>
+                </dl>
+                <BookingExtras />
+                <a href="" className="office-action secondary-action">
+                  <img src="/assets/images/icons/call-black.svg" alt="" />
+                  Call Customer Service
+                </a>
               </div>
             </div>
-            <div className="flex flex-col h-fit shrink-0 rounded-[20px] border border-[#E0DEF7] p-[30px] gap-[30px] bg-white">
-              <h2 className="font-bold">Order Details</h2>
-              <div className="flex flex-col gap-5">
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold">Status Pembayaran</p>
-                  <p className={`rounded-full w-fit p-[6px_16px] font-bold text-sm leading-[21px] text-[#F7F7FD] ${bookingDetails.is_paid ? "bg-[#0D903A]" : "bg-[#FF852D]"}`}>
-                    {bookingDetails.is_paid ? "SUCCESS" : "PENDING"}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold">Booking TRX ID</p>
-                  <p className="font-bold">{bookingDetails.booking_trx_id}</p>
-                </div>
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold">Duration</p>
-                  <p className="font-bold">{bookingDetails.duration} {bookingDetails.duration === 1 ? "Day" : "Days"}</p>
-                </div>
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold">Total Amount</p>
-                  <p className="font-bold text-[22px] leading-[33px] text-[#0D903A]">
-                    Rp {bookingDetails.total_amount.toLocaleString("id-ID")}
-                  </p>
-                </div>
-              </div>
-              <hr className="border-[#F6F5FD]" />
-              <h2 className="font-bold">Bonus Packages For You</h2>
-              <div className="flex justify-between">
-                <div className="flex items-center gap-4">
-                  <img
-                    src="/assets/images/icons/coffee.svg"
-                    className="w-[34px] h-[34px]"
-                    alt="icon"
-                  />
-                  <div className="flex flex-col gap-[2px]">
-                    <p className="font-bold">Extra Snacks</p>
-                    <p className="text-sm leading-[21px]">Work-Life Balance</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <img
-                    src="/assets/images/icons/group.svg"
-                    className="w-[34px] h-[34px]"
-                    alt="icon"
-                  />
-                  <div className="flex flex-col gap-[2px]">
-                    <p className="font-bold">Free Move</p>
-                    <p className="text-sm leading-[21px]">Anytime 24/7</p>
-                  </div>
-                </div>
-              </div>
-              <hr className="border-[#F6F5FD]" />
-              <a
-                href=""
-                className="flex items-center justify-center w-full rounded-full border border-[#000929] p-[12px_20px] gap-3 bg-white font-semibold"
-              >
-                <img
-                  src="/assets/images/icons/call-black.svg"
-                  className="w-6 h-6"
-                  alt="icon"
-                />
-                <span>Call Customer Service</span>
-              </a>
-            </div>
-          </div>
-        )}
-      </section>
-    </>
+          )}
+        </section>
+      </main>
+    </div>
   );
 }

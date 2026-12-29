@@ -6,6 +6,7 @@ import Details from './pages/Details'
 import BookOffice from './pages/BookOffice'
 import SuccessBooking from './pages/SuccessBooking'
 import CheckBooking from './pages/CheckBooking'
+import './pages/OfficePages.css'
 
 function App() {
 
