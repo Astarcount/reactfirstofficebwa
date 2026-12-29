@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Browse from './pages/Browse'
 import CityDetails from './pages/CityDetails'
 import Details from './pages/Details'
@@ -17,6 +17,10 @@ function App() {
       <Route path="/office/:slug/book" element={<BookOffice/>} />
       <Route path="/city/:slug" element={<CityDetails />} />
       <Route path="/success-booking" element={<SuccessBooking />} />
+      <Route
+        path="/success-booking/check-booking"
+        element={<Navigate to="/check-booking" replace />}
+      />
       <Route path="/check-booking" element={<CheckBooking />} />
     </Routes>
     </BrowserRouter>

@@ -1,10 +1,13 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 
 export default function SuccessBooking() {
+  const { state } = useLocation();
+  const { office, booking } = state ?? {};
 
-  const location = useLocation();
-  const { office, booking } = location.state;
+  if (!office || !booking?.booking_trx_id) {
+    return <Navigate to="/check-booking" replace />;
+  }
 
   const baseURL = "http://192.168.1.14:8000/storage/";
 
@@ -15,7 +18,7 @@ export default function SuccessBooking() {
       <div className="flex flex-col w-[450px] m-auto rounded-[20px] border border-[#E0DEF7] p-[30px] gap-[30px] bg-white">
         <div className="flex items-center gap-4">
           <img
-            src="assets/images/icons/verify.svg"
+            src="/assets/images/icons/verify.svg"
             className="w-[50px] h-[50px] flex shrink-0"
             alt="icon"
           />
@@ -27,7 +30,7 @@ export default function SuccessBooking() {
         <div className="flex items-center gap-4">
           <div className="flex shrink-0 w-[140px] h-[100px] rounded-[20px] overflow-hidden">
             <img
-              src={`${baseURL}/${office.thumbnail}`}
+              src={baseURL + office.thumbnail}
               className="w-full h-full object-cover"
               alt="thumbnail"
             />
@@ -38,18 +41,18 @@ export default function SuccessBooking() {
             </p>
             <div className="flex items-center gap-[6px]">
               <img
-                src="assets/images/icons/location.svg"
+                src="/assets/images/icons/location.svg"
                 className="w-6 h-6"
                 alt="icon"
               />
-              <p className="font-semibold">{office.city.name}</p>
+              <p className="font-semibold">{office.city?.name ?? office.address ?? "—"}</p>
             </div>
           </div>
         </div>
         <hr className="border-[#F6F5FD]" />
         <div className="flex items-center gap-4">
           <img
-            src="assets/images/icons/receipt-text.svg"
+            src="/assets/images/icons/receipt-text.svg"
             className="w-[34px] h-[34px]"
             alt="icon"
           />
