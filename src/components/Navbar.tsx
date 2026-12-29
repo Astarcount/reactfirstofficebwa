@@ -1,8 +1,24 @@
 import { Link } from "react-router-dom";
+import { readSession } from "../account/session";
 
-export default function Navbar() {
+function AccountLinks() {
   return (
-    <nav className="bg-white">
+    <div className="home-account-links">
+      {readSession() ? (
+        <Link className="account-primary" to="/profile">Profil</Link>
+      ) : (
+        <>
+          <Link to="/login">Login</Link>
+          <Link className="account-primary" to="/register">Register</Link>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function Navbar({ showAccount = false }: { showAccount?: boolean }) {
+  return (
+    <nav className={showAccount ? "bg-white home-nav" : "bg-white"}>
       <div className="flex items-center justify-between w-full max-w-[1130px] py-[22px] mx-auto">
         <Link to={`/`}>
           <img src="/assets/images/logos/logo.svg" alt="logo" />
@@ -28,7 +44,7 @@ export default function Navbar() {
 
         <a
           href="#"
-          className="flex items-center gap-[10px] rounded-full border border-[#000929] py-3 px-5"
+          className="nav-contact flex items-center gap-[10px] rounded-full border border-[#000929] py-3 px-5"
         >
           <img
             src="/assets/images/icons/call.svg"
@@ -37,6 +53,7 @@ export default function Navbar() {
           />
           <span className="font-semibold">Contact Us</span>
         </a>
+        {showAccount && <AccountLinks />}
       </div>
     </nav>
   );

@@ -17,7 +17,7 @@ const considerations = [
 export default function Browse() {
   return (
     <div className="browse-page" lang="id">
-      <Navbar />
+      <Navbar showAccount />
       <main>
         <header className="browse-intro">
           <section id="Hero-Banner" className="browse-width browse-hero">
