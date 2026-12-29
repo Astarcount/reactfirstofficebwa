@@ -1,26 +1,17 @@
 import { storageUrl } from "../api";
 import type { City } from "../types/type";
 
-export default function CityCard({ city }: CityCardProps) {
+export default function CityCard({ city }: { city: City }) {
   return (
-    <div className="card">
-      <div className="relative flex shrink-0 w-[230px] h-[300px] rounded-[20px] overflow-hidden">
-        <div className="relative flex flex-col justify-end w-full h-full p-5 gap-[2px] bg-[linear-gradient(180deg,_rgba(0,0,0,0)_49.87%,_rgba(0,0,0,0.8)_100%)] z-10">
-          <h3 className="font-bold text-xl leading-[30px] text-white">
-            {city.name}
-          </h3>
-          <p className="text-white">{city.officeSpaces_count} Offices</p>
-        </div>
-        <img
-          src={storageUrl(city.photo)}
-          className="absolute w-full h-full object-cover"
-          alt={city.name}
-        />
+    <div className="card city-card">
+      <img src={storageUrl(city.photo)} alt="" />
+      <div className="city-caption">
+        <h3>{city.name}</h3>
+        <p>{city.officeSpaces_count} kantor</p>
       </div>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 19 19 5M6 5h13v13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </div>
   );
-}
-
-interface CityCardProps {
-  city: City;
 }

@@ -37,27 +37,19 @@ export default function BrowseOfficeWrapper() {
     return () => controller.abort();
   }, []);
 
-  if (loading) return <p>Memuat kantor...</p>;
+  if (loading) return <p className="browse-width browse-status">Memuat kantor…</p>;
 
-  if (error) return <p role="alert">Gagal memuat kantor: {error}</p>;
+  if (error) return <p className="browse-width browse-status" role="alert">Gagal memuat kantor: {error}</p>;
 
-  if (offices.length === 0) return <p>Belum ada data kantor.</p>;
+  if (offices.length === 0) return <p className="browse-width browse-status">Belum ada data kantor.</p>;
 
   return (
-    <section
-      id="Fresh-Space"
-      className="flex flex-col gap-[30px] w-full max-w-[1130px] mx-auto mt-[100px] mb-[120px]"
-    >
-      <h2 className="font-bold text-[32px] leading-[48px] text-nowrap text-center">
-        Browse Our Fresh Space.
-        <br />
-        For Your Better Productivity.
-      </h2>
-
-      <div className="grid grid-cols-3 gap-[30px]">
+    <section id="Fresh-Space" className="browse-width browse-offices">
+      <h2>Pilihan kantor</h2>
+      <div className="office-list">
         {offices.map((office) => (
           <Link key={office.id} to={`/office/${office.slug}`}>
-            <OfficeCard office={office}></OfficeCard>
+            <OfficeCard office={office} onHomepage />
           </Link>
         ))}
       </div>

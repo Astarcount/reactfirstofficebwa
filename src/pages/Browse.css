@@ -1,0 +1,389 @@
+@font-face {
+  font-family: "Browse Sans";
+  src: url("../assets/browse/dm-sans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Browse Lora";
+  src: url("../assets/browse/lora-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.browse-page {
+  --ink: #122f25;
+  --muted: #52665c;
+  --green: #08783f;
+  --line: #dfe8e1;
+  --paper: #f3f8f3;
+  --gutter: clamp(22px, 5vw, 72px);
+  font: 400 16px/1.55 "Browse Sans", system-ui, sans-serif;
+  background: white;
+  color: var(--ink);
+}
+
+.browse-width,
+.browse-page nav > div {
+  width: min(1152px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.browse-page a {
+  transition: color .2s, background-color .2s, border-color .2s;
+}
+
+.browse-page a:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+
+.browse-page nav > div {
+  max-width: none;
+  padding-block: 20px;
+  gap: 24px;
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.browse-page nav ul { gap: clamp(20px, 3vw, 44px); }
+.browse-page nav ul a { display: block; padding-block: 8px; white-space: nowrap; }
+.browse-page nav ul a:hover,
+.browse-page nav ul li:first-child a { color: var(--green); }
+.browse-page nav ul li:first-child a {
+  font-weight: 700;
+  box-shadow: inset 0 -2px var(--green);
+}
+
+.browse-page nav > div > a:last-child {
+  border-color: #96b7a5;
+  padding: 11px 20px;
+  gap: 9px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.browse-page nav > div > a:last-child img { width: 18px; height: 18px; }
+.browse-page nav > div > a:last-child:hover,
+.browse-page .story-link:hover { border-color: var(--green); background: #eaf5ed; }
+
+/* Pembuka */
+.browse-intro { background: var(--paper); overflow: hidden; }
+.browse-hero {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+  padding-block: clamp(36px, 3.6vw, 56px);
+}
+
+.intro-copy { position: relative; z-index: 1; padding-right: 24px; }
+.intro-label {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: .145em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.intro-label::before { content: ""; width: 34px; height: 2px; background: currentColor; }
+.intro-copy h1 {
+  font-weight: 640;
+  font-size: clamp(50px, 5.5vw, 74px);
+  letter-spacing: -.066em;
+  line-height: 1.06;
+  margin-block: 21px 24px;
+}
+
+.intro-copy em {
+  color: var(--green);
+  font: italic 500 .96em/1.1 "Browse Lora", Georgia, serif;
+  letter-spacing: -.05em;
+}
+
+.intro-summary {
+  max-width: 405px;
+  line-height: 1.65;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.intro-actions { display: flex; align-items: center; margin-top: 32px; gap: 14px; }
+.intro-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 0 23px;
+  min-height: 54px;
+  font-size: 15px;
+  font-weight: 650;
+  border-radius: 100px;
+}
+
+.explore-link { background: var(--green); color: white; }
+.explore-link:hover { background: #055d31; }
+.story-link { border: 1px solid #b9cabe; }
+.story-link svg { color: var(--green); }
+.intro-photo { position: relative; aspect-ratio: 1.39; min-height: 370px; }
+.intro-photo img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 61% 50%;
+  border-radius: 108px 20px 20px 20px;
+}
+
+.browse-page h2 {
+  font-size: clamp(30px, 2.75vw, 39px);
+  font-weight: 640;
+  line-height: 1.15;
+  letter-spacing: -.05em;
+}
+
+.browse-status { padding-block: 48px; }
+.browse-cities { padding-block: 58px 60px; }
+.cities-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.cities-heading a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--green);
+  font-weight: 650;
+  font-size: 15px;
+  min-height: 44px;
+}
+
+.cities-heading a:hover { color: var(--ink); }
+.browse-cities .swiper-scrollbar.swiper-scrollbar-horizontal {
+  position: relative;
+  inset: auto;
+  width: min(180px, 50%);
+  height: 3px;
+  margin: 26px auto 0;
+  background: #e1ece5;
+}
+
+.browse-cities .swiper-scrollbar-drag { background: var(--green); }
+.browse-cities .swiper-slide { width: calc((100% - 72px) / 5); }
+.browse-cities .swiper-slide a { display: block; border-radius: 17px; cursor: grab; }
+.browse-cities .swiper-slide a:active { cursor: grabbing; }
+.browse-cities .swiper-slide a:focus-visible .city-card { outline: 3px solid white; outline-offset: -5px; }
+.city-card {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: .92;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 5px;
+  border-radius: 17px;
+  color: white;
+  padding: 18px 19px;
+  background: var(--muted);
+}
+
+.city-card img,
+.city-card::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+.city-card::before {
+  content: "";
+  background: linear-gradient(180deg, transparent 28%, rgb(4 24 17 / 18%) 50%, rgb(1 17 11 / 88%));
+  z-index: -1;
+}
+
+.city-card h3 { font-weight: 650; font-size: 21px; line-height: 1.25; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.city-card p { font-size: 14px; margin-top: 3px; }
+.city-card svg { position: absolute; bottom: 19px; right: 18px; }
+
+/* Panduan sewa */
+.browse-guide { background: var(--paper); padding-block: 56px; }
+.browse-guide .browse-width { display: grid; grid-template-columns: 1fr 2.65fr; gap: 42px; }
+.browse-guide h2 { max-width: 8em; text-wrap: balance; }
+.browse-guide ul { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; }
+.browse-guide li { display: flex; align-items: flex-start; gap: 15px; }
+.browse-guide li img { flex: none; margin-top: 1px; }
+.browse-guide h3 { font-size: 17px; font-weight: 680; letter-spacing: -.02em; }
+.browse-guide p { margin-top: 4px; font-size: 15px; color: var(--muted); }
+
+/* Daftar kantor */
+.browse-offices { padding-block: 70px 90px; }
+.browse-offices h2 { margin-bottom: 30px; }
+.office-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+.office-list a,
+.office-list .card > div { border-radius: 19px; }
+.office-list .card,
+.office-list .card > div { height: 100%; }
+.office-list .card > div { border-color: var(--line); transition: border-color .2s; }
+.office-list a:hover .card > div { border-color: #95bba4; }
+.office-list .thumbnail-container {
+  height: auto;
+  aspect-ratio: 1.75;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.office-list .thumbnail-container p {
+  top: 15px;
+  left: 15px;
+  z-index: 1;
+  background: var(--green);
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.office-list .card-detail-container { flex: 1; gap: 11px; padding: 19px 21px; }
+.office-list .card-detail-container h3 { height: auto; font-size: 21px; font-weight: 670; letter-spacing: -.035em; line-height: 1.35; overflow-wrap: anywhere; }
+.office-list .card-detail-container hr { display: none; }
+.office-list .card-detail-container img { width: 19px; height: 19px; }
+.office-list .office-price,
+.office-list .office-location,
+.office-list .office-wifi { font-size: 14px; color: var(--muted); gap: 6px; flex-wrap: wrap; }
+.office-list .card-detail-container p { font-weight: 500; }
+.office-list .office-price {
+  order: 1;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+
+.office-list .office-price > p { color: var(--green); font-weight: 700; font-size: 20px; letter-spacing: -.03em; }
+.office-list .office-price > div { flex-direction: row-reverse; }
+.office-list .office-location > div:last-child { flex-direction: row-reverse; color: var(--ink); }
+.office-list .office-wifi { padding-bottom: 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .city-card img,
+  .office-list .thumbnail-container img { transition: transform .45s ease-out; }
+  .city-card:hover img,
+  .office-list a:hover .thumbnail-container img { transform: scale(1.04); }
+  .explore-link svg, .cities-heading svg { transition: transform .2s; }
+  .explore-link:hover svg, .cities-heading a:hover svg { transform: translateX(3px); }
+}
+
+@media (max-width: 1080px) {
+  .browse-page nav ul { gap: 23px; }
+  .browse-page nav > div { gap: 16px; }
+  .browse-page nav > div > a:first-child img { width: 144px; }
+  .intro-actions { gap: 10px; }
+  .intro-actions a { font-size: 14px; min-height: 49px; padding-inline: 18px; gap: 8px; }
+  .intro-summary { font-size: 16px; max-width: 365px; }
+  .city-card { padding: 16px; }
+  .city-card h3 { font-size: 19px; }
+  .city-card svg { right: 15px; bottom: 16px; width: 18px; }
+  .browse-guide .browse-width { gap: 26px; }
+  .browse-guide ul { column-gap: 30px; }
+  .office-list { gap: 22px 18px; }
+  .office-list .card-detail-container { padding: 16px; }
+  .office-list .card-detail-container h3 { font-size: 19px; }
+}
+
+@media (max-width: 960px) {
+  .browse-page nav > div { font-size: 14px; }
+  .browse-page nav ul { gap: 18px; }
+  .browse-page nav > div > a:last-child { padding: 10px 15px; }
+  .browse-hero { grid-template-columns: 48% 52%; }
+  .intro-photo { min-height: 340px; aspect-ratio: auto; }
+  .intro-actions a { padding-inline: 14px; }
+  .intro-label { font-size: 11px; letter-spacing: .12em; }
+  .intro-copy h1 { margin-block: 18px; }
+  .intro-actions { margin-top: 24px; }
+  .browse-cities { padding-block: 42px 54px; }
+  .browse-cities .swiper-slide { width: calc((100% - 54px) / 4); }
+  .browse-guide { padding-block: 42px; }
+  .browse-guide .browse-width { grid-template-columns: 1fr; }
+  .browse-guide h2 { max-width: none; }
+  .browse-offices { padding-block: 48px; }
+  .office-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 850px) {
+  .browse-page nav > div { display: grid; grid-template-columns: 1fr auto; gap: 7px; padding-block: 15px 0; }
+  .browse-page nav > div > a:first-child { width: max-content; }
+  .browse-page nav > div > a:last-child { grid-row: 1; grid-column: 2; }
+  .browse-page nav ul { grid-column: 1 / -1; width: 100%; justify-content: space-between; gap: 14px; }
+  .browse-page nav ul a { padding-block: 11px; }
+  .browse-hero { grid-template-columns: 50% 50%; }
+  .intro-copy { padding-right: 18px; }
+  .intro-actions a { gap: 7px; padding-inline: 13px; }
+  .intro-photo img { border-top-left-radius: 76px; }
+  .browse-cities .swiper-slide { width: calc((100% - 36px) / 3.4); }
+}
+
+@media (max-width: 720px) {
+  .browse-page nav > div > a:last-child { font-size: 13px; padding: 9px 14px; gap: 7px; }
+  .browse-page nav > div > a:last-child img { width: 16px; height: 16px; }
+  .browse-page nav ul { column-gap: 8px; font-size: clamp(12px, 3.35vw, 14px); }
+  .browse-hero { display: flex; flex-direction: column; align-items: stretch; gap: 30px; padding-block: 36px 26px; }
+  .intro-copy { padding: 0; }
+  .intro-copy h1 { font-size: clamp(48px, 13vw, 62px); margin-block: 15px 16px; }
+  .intro-summary { max-width: 410px; line-height: 1.55; }
+  .intro-actions a { padding-inline: 19px; }
+  .intro-photo { min-height: 0; aspect-ratio: 1.8; }
+  .intro-photo img { border-radius: 56px 14px 14px; object-position: 60% 35%; }
+  .browse-page h2 { font-size: 28px; }
+  .browse-cities { padding-block: 30px 40px; }
+  .cities-heading { margin-bottom: 15px; }
+  .cities-heading a { font-size: 14px; gap: 5px; }
+  .browse-cities .swiper-slide { width: 155px; }
+  .city-card { aspect-ratio: .82; padding: 14px; border-radius: 14px; }
+  .city-card svg { right: 12px; bottom: 13px; }
+  .city-card p { font-size: 13px; }
+  .browse-guide { padding-block: 34px; }
+  .browse-guide ul { column-gap: 20px; row-gap: 24px; }
+  .browse-guide li { gap: 10px; }
+  .browse-guide p { font-size: 14px; }
+  .browse-guide h3 { font-size: 16px; }
+  .browse-guide li img { width: 22px; }
+  .browse-offices { padding-block: 36px 48px; }
+  .browse-offices h2 { margin-bottom: 22px; }
+}
+
+@media (max-width: 640px) {
+  .browse-guide ul,
+  .office-list { grid-template-columns: 1fr; }
+  .browse-guide ul { gap: 19px; }
+  .browse-guide li { gap: 14px; }
+  .browse-guide p { margin-top: 2px; }
+  .office-list .card-detail-container { padding: 17px 18px; }
+}
+
+@media (max-width: 480px) {
+  .browse-page { --gutter: 20px; }
+  .browse-page nav > div > a:first-child img { width: 132px; }
+  .intro-actions a { flex: 1; padding-inline: 6px; }
+  .browse-cities .swiper-slide { width: calc((100% - 18px) / 2); }
+  .city-card h3 { font-size: 18px; }
+}
+
+@media (max-width: 369px) {
+  .browse-page { --gutter: 14px; }
+  .browse-page nav ul { column-gap: 4px; font-size: 11.5px; }
+  .intro-actions a { font-size: 13px; }
+  .browse-page h2 { font-size: 24px; }
+  .intro-copy h1 { font-size: 46px; }
+  .cities-heading a { font-size: 12px; gap: 4px; }
+  .city-card { padding-inline: 10px; }
+}
