@@ -1,5 +1,6 @@
 import { api, storageUrl } from "../api";
 import Navbar from "../components/Navbar";
+import { OfficeRating, PopularBadge } from "../components/OfficeRating";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css/bundle";
 import { Link, useParams } from "react-router-dom";
@@ -79,9 +80,7 @@ export default function Details() {
         className="relative flex max-w-[1130px] mx-auto gap-[30px] mb-20 z-10"
       >
         <div className="flex flex-col w-full rounded-[20px] border border-[#E0DEF7] p-[30px] gap-[30px] bg-white">
-          <p className="w-fit rounded-full p-[6px_16px] bg-[#0D903A] font-bold text-sm leading-[21px] text-[#F7F7FD]">
-            Popular
-          </p>
+          <PopularBadge value={office.is_popular} />
 
           <div className="flex items-center justify-between">
             <div>
@@ -99,43 +98,7 @@ export default function Details() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-[6px]">
-              <div className="flex items-center gap-1">
-                <img
-                  src="/assets/images/icons/Star 1.svg"
-                  className="w-5 h-5"
-                  alt="star"
-                />
-
-                <img
-                  src="/assets/images/icons/Star 1.svg"
-                  className="w-5 h-5"
-                  alt="star"
-                />
-
-                <img
-                  src="/assets/images/icons/Star 1.svg"
-                  className="w-5 h-5"
-                  alt="star"
-                />
-
-                <img
-                  src="/assets/images/icons/Star 1.svg"
-                  className="w-5 h-5"
-                  alt="star"
-                />
-
-                <img
-                  src="/assets/images/icons/Star 5.svg"
-                  className="w-5 h-5"
-                  alt="star"
-                />
-              </div>
-
-              <p className="font-semibold text-right">
-                4.5/5 (19,384)
-              </p>
-            </div>
+            <OfficeRating value={office.rating} detailed />
           </div>
 
           <p className="leading-[30px]">

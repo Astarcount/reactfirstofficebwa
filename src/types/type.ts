@@ -3,6 +3,8 @@ import type { bookingDetailsSchema } from "./validationBooking";
 
 export interface Office {
     id: number,
+    is_popular?: boolean | number | string | null,
+    rating?: number | string | null,
     price: number,
     duration: number,
     name: string,

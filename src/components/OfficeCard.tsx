@@ -1,14 +1,13 @@
 import { storageUrl } from "../api";
 import type { Office } from "../types/type";
+import { OfficeRating, PopularBadge } from "./OfficeRating";
 
 export default function OfficeCard({ office }: OfficeCardProps) {
   return (
     <div className="card">
       <div className="flex flex-col rounded-[20px] border border-[#E0DEF7] bg-white overflow-hidden">
         <div className="thumbnail-container relative w-full h-[200px]">
-          <p className="absolute top-5 left-5 w-fit rounded-full p-[6px_16px] bg-[#0D903A] font-bold text-sm leading-[21px] text-[#F7F7FD]">
-            Popular
-          </p>
+          <PopularBadge value={office.is_popular} overlay />
           <img
             src={storageUrl(office.thumbnail)}
             className="w-full h-full object-cover"
@@ -42,14 +41,7 @@ export default function OfficeCard({ office }: OfficeCardProps) {
               />
               <p className="font-semibold">{office.city.name}</p>
             </div>
-            <div className="flex items-center justify-end gap-[6px]">
-              <p className="font-semibold">4.5/5</p>
-              <img
-                src="/assets/images/icons/Star 1.svg"
-                className="w-6 h-6"
-                alt="icon"
-              />
-            </div>
+            <OfficeRating value={office.rating} />
           </div>
           <hr className="border-[#F6F5FD]" />
           <div className="flex items-center justify-between">
