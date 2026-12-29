@@ -15,7 +15,11 @@ export default defineConfig(({ mode }) => {
     // Only the Vite server sends the key, never the browser or image requests.
     server: {
       proxy: apiKey ? {
-        '^/api/(cities|offices|city/[^/?]+|office/[^/?]+|booking-transaction|check-booking)(\\?.*)?$': {
+        '^/api/(register|login|user|logout)$': {
+          target: backend,
+          changeOrigin: true,
+        },
+        '^/api/((?:cities|offices)(?:/[0-9]+)?|city/[^/?]+|office/[^/?]+|booking-transaction|check-booking)(\\?.*)?$': {
           target: backend,
           changeOrigin: true,
           headers: { 'X-API-Key': apiKey },

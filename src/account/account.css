@@ -1,0 +1,196 @@
+/* Layout rules stay inside the account routes, including the native dialogs. */
+.fo-account {
+  --ink: #122f25;
+  --green: #08783f;
+  --line: #d9e5dc;
+  --muted: #52665c;
+  --paper: #f3f8f3;
+  --danger: #a03226;
+  --gutter: max(5%, (100% - 1152px) / 2);
+  min-height: 100dvh;
+  background: var(--paper);
+  font: 400 16px/1.55 "Browse Sans", system-ui, sans-serif;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.fo-account > header, .fo-account nav, .fo-heading, .fo-toolbar, .fo-actions,
+.fo-account dialog footer, .fo-flags, .fo-flags label, .fo-choices a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.fo-account > header {
+  padding: 21px var(--gutter);
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.fo-account > main { margin-inline: var(--gutter); padding-block: clamp(28px, 5vw, 72px); }
+.fo-account nav { font-size: 15px; gap: 24px; font-weight: 600; }
+.fo-account a:hover, .fo-account nav button:hover, .fo-account [aria-current] { color: var(--green); }
+.fo-account nav [aria-current] { box-shadow: inset 0 -2px var(--green); }
+.fo-account :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.fo-account h1 {
+  font-size: clamp(32px, 3.8vw, 50px);
+  letter-spacing: -.05em;
+  font-weight: 650;
+  line-height: 1.15;
+}
+.fo-account h1 em { font-family: "Browse Lora", Georgia, serif; color: var(--green); font-weight: 500; }
+.fo-account h2 { font-size: 19px; line-height: 1.3; font-weight: 650; letter-spacing: -.025em; }
+.fo-account p, .fo-account small, .fo-account dt { color: var(--muted); }
+.fo-account p { margin-block: 12px; }
+.fo-account small { font-size: 13px; }
+.fo-account button:disabled { opacity: .65; cursor: wait; }
+.fo-account .fo-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 650;
+  padding: 10px 22px;
+  border-radius: 99px;
+  border: 1px solid #adc6b4;
+  background: white;
+  color: var(--ink);
+}
+.fo-account .fo-btn:hover { border-color: var(--green); }
+.fo-account .fo-primary { color: white; background: var(--green); border-color: var(--green); }
+.fo-account .fo-primary:hover { color: white; background: #055d31; }
+.fo-account .fo-delete { color: white; background: var(--danger); border-color: var(--danger); }
+.fo-account .fo-error { color: var(--danger); font-size: 14px; font-weight: 550; }
+.fo-account .fo-success { color: #055d31; font-size: 15px; font-weight: 600; }
+.fo-account fieldset, .fo-field { display: grid; min-width: 0; gap: 17px; }
+.fo-field { gap: 6px; }
+.fo-account label { font-size: 14px; font-weight: 650; }
+.fo-account input:not([type="checkbox"]), .fo-account select, .fo-account textarea {
+  width: 100%;
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid #c4d5c8;
+  background: white;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+.fo-account textarea { resize: vertical; }
+.fo-account input::placeholder { color: #697c70; }
+.fo-account input[type="file"] { font-size: 14px; }
+.fo-account input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--green);
+  font-weight: 600;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.fo-account input[type="checkbox"] { accent-color: var(--green); width: 18px; height: 18px; }
+.fo-password { position: relative; }
+.fo-account .fo-password input:not([type="checkbox"]) { padding-right: 124px; }
+.fo-account .fo-password input[type="password"] { padding-right: 62px; }
+.fo-password button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 650;
+  padding-inline: 14px;
+}
+
+.fo-auth, .fo-profile, .fo-catalog {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  margin: 0 auto;
+}
+.fo-auth {
+  display: grid;
+  grid-template-columns: 1fr .92fr;
+  max-width: 1040px;
+  overflow: hidden;
+}
+.fo-auth > div { min-width: 0; padding: clamp(28px, 4vw, 60px); align-self: center; }
+.fo-auth > img { width: 100%; height: 100%; object-fit: cover; }
+.fo-auth form { margin-block: 30px 22px; }
+.fo-auth .fo-btn { margin-top: 6px; min-height: 50px; }
+.fo-auth p:last-child { font-size: 15px; margin-bottom: 0; text-align: center; }
+.fo-auth a, .fo-profile a:not(.fo-btn) { color: var(--green); font-weight: 650; }
+.fo-auth a:hover, .fo-profile a:not(.fo-btn):hover { text-decoration: underline; }
+.fo-profile { max-width: 620px; padding: clamp(24px, 4vw, 54px); }
+.fo-profile dl, .fo-choices { margin-block: 28px; }
+.fo-profile dt { font-size: 14px; }
+.fo-profile dd { margin-bottom: 16px; font-weight: 600; }
+.fo-choices a { padding-block: 15px; border-top: 1px solid var(--line); font-size: 21px; }
+.fo-choices a:last-child { border-bottom: 1px solid var(--line); }
+
+.fo-catalog { max-width: 1010px; padding: clamp(22px, 4vw, 46px); }
+.fo-toolbar { padding-block: 28px 18px; }
+.fo-account .fo-toolbar input[type="search"] { max-width: 300px; }
+.fo-catalog li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.fo-catalog li p { font-size: 14px; margin: 4px 0 0; }
+.fo-thumb { width: 90px; height: 66px; border-radius: 12px; object-fit: cover; }
+.fo-actions button { color: var(--green); font-size: 14px; font-weight: 650; min-height: 42px; }
+.fo-actions button:last-child { color: var(--danger); }
+.fo-actions button:hover { text-decoration: underline; }
+.fo-account dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(600px, 94vw);
+  max-height: 92dvh;
+  border-radius: 20px;
+  color: var(--ink);
+  background: white;
+  overscroll-behavior: contain;
+}
+body:has(.fo-account dialog[open]) { overflow: hidden; }
+.fo-account dialog::backdrop { background: rgb(7 29 19 / 42%); }
+.fo-account dialog form { padding: clamp(20px, 4vw, 32px); }
+.fo-account dialog form > h2 { margin-bottom: 20px; font-size: 25px; }
+.fo-account dialog footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: 16px;
+  padding-block: 12px;
+  background: white;
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+  gap: 10px;
+}
+.fo-account dialog { scroll-padding-bottom: 84px; }
+.fo-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.fo-flags { justify-content: start; }
+.fo-flags label { gap: 8px; cursor: pointer; }
+.fo-detail img { width: 100%; max-height: 235px; object-fit: cover; border-radius: 12px; margin-bottom: 18px; }
+
+@media (max-width: 800px) {
+  .fo-auth { display: block; max-width: 500px; }
+  .fo-auth > img { display: none; }
+  .fo-auth > div { padding: 30px 24px; }
+  .fo-catalog li { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .fo-actions { grid-column: 1 / -1; justify-content: flex-start; gap: 26px; }
+}
+@media (max-width: 560px) {
+  .fo-account > header { gap: 10px; padding-block: 16px; }
+  .fo-account > header img { width: 130px; }
+  .fo-account nav { gap: 14px; font-size: 14px; }
+  .fo-account h2 { font-size: 17px; }
+  .fo-thumb { width: 66px; height: 60px; }
+  .fo-numbers { grid-template-columns: 1fr; }
+  .fo-account .fo-toolbar input[type="search"] { max-width: none; }
+  .fo-account .fo-btn { padding-inline: 16px; }
+  .fo-auth > div { padding-inline: 18px; }
+}
