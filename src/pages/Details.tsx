@@ -51,6 +51,12 @@ export default function Details() {
     );
   }
 
+  const city = office.city?.name?.trim();
+  const address = office.address?.trim();
+  const includeCity = city && !address?.toLowerCase().includes(city.toLowerCase());
+  const location = [address, includeCity && city].filter(Boolean).join(", ");
+  const mapQuery = /\bindonesia\b/i.test(location) ? location : `${location}, Indonesia`;
+
   return (
     <div className="browse-page office-page detail-page" lang="id">
       <Navbar />
@@ -82,7 +88,7 @@ export default function Details() {
                 <h1>{office.name}</h1>
                 <p className="location-line">
                   <img src="/assets/images/icons/location.svg" alt="" />
-                  {office.city.name}
+                  {city || address || "Lokasi belum tersedia"}
                 </p>
               </div>
               <OfficeRating value={office.rating} detailed />
@@ -104,22 +110,27 @@ export default function Details() {
             <section className="office-section">
               <h2>Lokasi kantor</h2>
               <strong>{office.name}</strong>
-              <p className="office-address">{office.address}</p>
-              <div className="office-map">
-                <div id="my-map-display">
-                  <iframe
-                    title={`Lokasi ${office.name}`}
-                    src={`https://www.google.com/maps?q=${office.name}&output=embed`}
-                  />
+              <p className="office-address">
+                {address ? location : "Alamat lengkap belum tersedia."}
+                {!address && city && ` Peta menunjukkan wilayah ${city}.`}
+              </p>
+              {location && (
+                <div className="office-map">
+                  <div id="my-map-display">
+                    <iframe
+                      title={address ? `Lokasi ${office.name}` : `Wilayah ${city}`}
+                      src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`}
+                    />
+                  </div>
+                  <a
+                    className="from-embedmap-code"
+                    href="https://www.bootstrapskins.com/themes"
+                    id="enable-map-data"
+                  >
+                    premium bootstrap themes
+                  </a>
                 </div>
-                <a
-                  className="from-embedmap-code"
-                  href="https://www.bootstrapskins.com/themes"
-                  id="enable-map-data"
-                >
-                  premium bootstrap themes
-                </a>
-              </div>
+              )}
             </section>
           </article>
 

@@ -8,7 +8,7 @@ export interface Office {
     price: number,
     duration: number,
     name: string,
-    address: string,
+    address?: string | null,
     slug: string,
     city: City,
     thumbnail: string,
